@@ -28,30 +28,41 @@ discarding the offsets the previous run had just advanced. Every run restarted
 from the same point and re-posted everything since.
 
 So the config has to live somewhere the workflow can actually commit back to.
-Two things fell out of putting it here rather than in the source repo:
+Putting it in the source repo would work, but it puts a commit from
+`github-actions[bot]` on a public `main` every hour, forever, and publishes the
+forwarding rules.
 
-- **The source repo's `main` stays clean.** Otherwise it takes one commit per
-  hour, forever, from `github-actions[bot]`.
-- **Actions minutes are free and unlimited.** GitHub-hosted runners are free on
-  public repositories. On a private repo this workload burns roughly 1,030
-  minutes/month — just over half of the 2,000/month that GitHub Free includes —
-  and if you have no payment method on file, exceeding the quota **blocks**
-  usage rather than charging you. That would silently stop forwarding, with
-  nothing scheduled to notice. Making this repo public removes the ceiling
-  entirely, which is the whole point of the split.
+**Keep this repo private.** Its `tgcf.config.json` lists the source and
+destination channels by name and ID. Those are personal and some are
+adult-content channels — not something you want indexed or mirrored. The cost of
+privacy is the private-repo minute quota:
 
-The earlier version of this repo was private, which kept the channel IDs
-confidential at the cost of that quota. This is the deliberate trade.
+| | |
+|---|---|
+| Public runner | free, unlimited |
+| Private runner | draws on your plan's allowance — **2,000 min/month on GitHub Free** |
 
-## What is public here
+An hourly `tgcf past` run costs roughly **1,150 minutes/month** (~58%), measured
+from runs of 69–109s. That fits, but the margin is not large.
 
-`tgcf.config.json` is committed, so **the 23 source and destination channel IDs
-and the forwarding offsets are public.** That is accepted, not overlooked.
+**Watch the ceiling.** With no payment method on file, exceeding the quota
+*blocks Actions entirely* rather than billing you — forwarding stops silently and
+nothing notices until you find a gap. If you hit it, either run less often (every
+2 or 4 hours roughly halves or quarters the usage) or add a payment method with a
+hard budget. Overage is $0.006 per Linux minute, so even a few hundred extra
+minutes is a couple of dollars.
 
-Credentials are **not**. They are repository secrets, which GitHub never exposes
-in a public repo, and `write_config_to_file()` in `tgcf/config.py` strips the
-`login` block when it writes the config, so the committed file contains no
-`API_ID`, `API_HASH`, or session string.
+## What is and isn't exposed
+
+`tgcf.config.json` is committed here, so **every source and destination channel
+name and ID is in this repo's history.** That is why it is private — and why it
+should never be made public. If it is ever publicised by accident, the channel
+list has been disclosed and needs rotating, not just hiding.
+
+Credentials are **not** in it. They are repository secrets, and
+`write_config_to_file()` in `tgcf/config.py` strips the `login` block when it
+writes the config, so the committed file contains no `API_ID`, `API_HASH`, or
+session string.
 
 ## Credentials
 
