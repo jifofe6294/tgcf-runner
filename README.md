@@ -42,15 +42,23 @@ privacy is the private-repo minute quota:
 | Public runner | free, unlimited |
 | Private runner | draws on your plan's allowance — **2,000 min/month on GitHub Free** |
 
-An hourly `tgcf past` run costs roughly **1,150 minutes/month** (~58%), measured
-from runs of 69–109s. That fits, but the margin is not large.
+This workflow runs **twice a day** (`17 2,14 * * *` UTC — roughly 07:47 and
+19:47 IST). Measured runs are 69–109s, so that's roughly **100–200
+minutes/month**, about 5–10% of the allowance. Hourly would have cost ~1,150
+minutes — 58%, which left little headroom for a day with a backlog.
 
-**Watch the ceiling.** With no payment method on file, exceeding the quota
-*blocks Actions entirely* rather than billing you — forwarding stops silently and
-nothing notices until you find a gap. If you hit it, either run less often (every
-2 or 4 hours roughly halves or quarters the usage) or add a payment method with a
-hard budget. Overage is $0.006 per Linux minute, so even a few hundred extra
-minutes is a couple of dollars.
+The lower frequency is deliberate. With no payment method on file, exceeding the
+quota *blocks Actions entirely* rather than billing you — forwarding stops
+silently and nothing notices until you find a gap in a destination channel. The
+headroom is the safety margin. If you want to tighten delivery, raise the
+frequency and add a payment method with a hard budget (overage is $0.006 per
+Linux minute), rather than running close to the ceiling unpaid.
+
+You can always trigger it manually without waiting for the schedule:
+
+```bash
+gh workflow run run.yml --repo jifofe6294/tgcf-runner
+```
 
 ## What is and isn't exposed
 
@@ -82,14 +90,20 @@ primary session, which silently reduced it to a single account.
 
 ## Running it
 
-Scheduled hourly at **`:17`** past the hour — deliberately off `:00`, where
-GitHub's scheduler is oversubscribed and runs start late or get dropped.
+Scheduled twice a day at `:17` past the hour, UTC — deliberately off `:00`,
+where GitHub's scheduler is oversubscribed and runs start late or get dropped.
+`:17` is reliable.
+
+Manually:
 
 ```bash
 gh workflow run run.yml --repo jifofe6294/tgcf-runner
 gh run list --repo jifofe6294/tgcf-runner -L 5
 gh run view <id> --repo jifofe6294/tgcf-runner --log-failed
 ```
+
+With a twice-daily schedule the worst-case delivery lag is ~12 hours. If a run
+fails, trigger the next one manually rather than waiting.
 
 ## Do not run local cron at the same time
 
