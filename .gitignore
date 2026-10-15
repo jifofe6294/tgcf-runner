@@ -1,0 +1,12 @@
+# Defensive: nothing here should ever be generated, but if it is, do not commit it.
+.env
+*.log
+*.session
+*.session-journal
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Never commit credentials, even though write_config_to_file() strips them.
+tgcf.config_bkp.json

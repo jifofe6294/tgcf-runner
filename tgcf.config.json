@@ -1,0 +1,1393 @@
+{
+    "pid": 0,
+    "login": {
+        "phone_no": 91,
+        "USERNAME": "",
+        "user_type": 1
+    },
+    "admins": [],
+    "forwards": [
+        {
+            "con_name": "OK bro (piro)",
+            "source_name": "Okay Bro",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1002726550105,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 329680,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "PSA Rips",
+            "source_name": "PSA Rips CB",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1002438581038,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 4008,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "PSA File x1 V4",
+            "source_name": "PSArips (\u262cV4) | FilesX1 \u2122",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1003929968313,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 11863,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "PiRO Lite \u26a1\ufe0f",
+            "source_name": "PiRO Lite \u26a1",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1002277453357,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 13369,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "TG Files",
+            "source_name": "- TG FILE v4 -",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1002439173562,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 8663,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "porn drive",
+            "source_name": "PornDrive",
+            "dest_names": [
+                "Study materials archvie 4"
+            ],
+            "use_this": true,
+            "source": -1001098270440,
+            "dest": [
+                -1002200137688
+            ],
+            "offset": 92718,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "eroticon",
+            "source_name": "\u0415roticon\ud83c\udf39",
+            "dest_names": [
+                "Study materials archvie 4"
+            ],
+            "use_this": true,
+            "source": -1001170620390,
+            "dest": [
+                -1002200137688
+            ],
+            "offset": 181675,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "xxx photo",
+            "source_name": "XXX Photo",
+            "dest_names": [
+                "Study materials archvie 4"
+            ],
+            "use_this": true,
+            "source": -1001141966599,
+            "dest": [
+                -1002200137688
+            ],
+            "offset": 128509,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [
+                            "photo"
+                        ],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "bunny",
+            "source_name": "\ud835\udc69\ud835\udc96\ud835\udc8f\ud835\udc8f\ud835\udc9a \ud835\udc6c\ud835\udc8f\ud835\udc84\ud835\udc90\ud835\udc85\ud835\udc86\ud835\udc94\u2122",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1001338881486,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 6610,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "Anime time",
+            "source_name": "Anime Time\u2122",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1001917948339,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 24363,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "tg",
+            "source_name": "tg",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1002033945909,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 50612,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "linker",
+            "source_name": "Linker",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1002088617339,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 4134,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "file to link provate",
+            "source_name": "File to Link [Private Link]",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1002056481875,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 597,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "tamil movies",
+            "source_name": "Tamil movies",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1002100337503,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 4610,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "SNR rips",
+            "source_name": "SNR private",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1001829913504,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 4849,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "TMV TBL log",
+            "source_name": "TR Tmv Yify/Yts Dumb 2.0",
+            "dest_names": [
+                "movies archive 4"
+            ],
+            "use_this": true,
+            "source": -1002572695183,
+            "dest": [
+                -1002508022413
+            ],
+            "offset": 10814,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "Public porn archive",
+            "source_name": "Public Porn Archive",
+            "dest_names": [
+                "Study materials archvie 4"
+            ],
+            "use_this": true,
+            "source": -1001833322802,
+            "dest": [
+                -1002200137688
+            ],
+            "offset": 793443,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "Mn files Public db 2",
+            "source_name": "Public Db #2 #MNTGX",
+            "dest_names": [
+                "movies archive 5"
+            ],
+            "use_this": true,
+            "source": -1003392628051,
+            "dest": [
+                -1003342271707
+            ],
+            "offset": 125058,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "Shelby kuttan",
+            "source_name": "SH3LBY & KUTTAN TG FILES",
+            "dest_names": [
+                "Movies archive 3"
+            ],
+            "use_this": true,
+            "source": -1002310882853,
+            "dest": [
+                -1002121156744
+            ],
+            "offset": 3001,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "Mn files V2",
+            "source_name": "Mn files V2 | MNTGX #NewUploads #publicfiles",
+            "dest_names": [
+                "movies archive 5"
+            ],
+            "use_this": true,
+            "source": -1002422052037,
+            "dest": [
+                -1003342271707
+            ],
+            "offset": 569707,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "jeri",
+            "source_name": "( \ud83c\udf80 ) JeRi : FileZ ( \ud83c\udf80 )",
+            "dest_names": [
+                "movies archive 5"
+            ],
+            "use_this": true,
+            "source": -1002734679715,
+            "dest": [
+                -1003342271707
+            ],
+            "offset": 663,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": false,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "newsmalayalampdf",
+            "source_name": "\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02 \u0d2a\u0d24\u0d4d\u0d30\u0d19\u0d4d\u0d19\u0d7e",
+            "dest_names": [
+                "news pdf"
+            ],
+            "use_this": true,
+            "source": -1001737509807,
+            "dest": [
+                -1003720355211
+            ],
+            "offset": 46247,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": true,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [
+                            "photo",
+                            "nofile"
+                        ],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        },
+        {
+            "con_name": "English news paper",
+            "source_name": "-1003840066575",
+            "dest_names": [
+                "news pdf"
+            ],
+            "use_this": true,
+            "source": -1003840066575,
+            "dest": [
+                -1003720355211
+            ],
+            "offset": 2477,
+            "end": 0,
+            "plugins": {
+                "filter": {
+                    "check": true,
+                    "users": {
+                        "blacklist": [],
+                        "whitelist": []
+                    },
+                    "files": {
+                        "blacklist": [
+                            "photo",
+                            "nofile"
+                        ],
+                        "whitelist": []
+                    },
+                    "text": {
+                        "blacklist": [],
+                        "whitelist": [],
+                        "case_sensitive": false,
+                        "regex": false
+                    }
+                },
+                "fmt": {
+                    "check": false,
+                    "style": "preserve"
+                },
+                "mark": {
+                    "check": false,
+                    "image": "image.png",
+                    "position": "centre",
+                    "frame_rate": 15
+                },
+                "ocr": {
+                    "check": false
+                },
+                "replace": {
+                    "check": false,
+                    "text": {},
+                    "text_raw": "",
+                    "regex": false
+                },
+                "caption": {
+                    "check": false,
+                    "header": "",
+                    "footer": ""
+                }
+            }
+        }
+    ],
+    "show_forwarded_from": false,
+    "mode": 1,
+    "live": {
+        "sequential_updates": false,
+        "delete_sync": false,
+        "delete_on_edit": ".deleteMe"
+    },
+    "past": {
+        "delay": 0,
+        "batch_size": 25
+    },
+    "plugins": {
+        "filter": {
+            "check": true,
+            "users": {
+                "blacklist": [],
+                "whitelist": []
+            },
+            "files": {
+                "blacklist": [],
+                "whitelist": [
+                    "document",
+                    "video",
+                    "audio",
+                    "photo"
+                ]
+            },
+            "text": {
+                "blacklist": [],
+                "whitelist": [],
+                "case_sensitive": false,
+                "regex": false
+            }
+        },
+        "fmt": {
+            "check": false,
+            "style": "preserve"
+        },
+        "mark": {
+            "check": false,
+            "image": "image.png",
+            "position": "centre",
+            "frame_rate": 15
+        },
+        "ocr": {
+            "check": false
+        },
+        "replace": {
+            "check": false,
+            "text": {},
+            "text_raw": "",
+            "regex": false
+        },
+        "caption": {
+            "check": false,
+            "header": "",
+            "footer": ""
+        }
+    },
+    "bot_messages": {
+        "start": "Hi! I am alive",
+        "bot_help": "For details visit github.com/aahnik/tgcf"
+    }
+}

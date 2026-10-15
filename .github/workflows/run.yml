@@ -1,0 +1,93 @@
+name: Run tgcf
+
+# Runs the tgcf code from the public source repo, but keeps state here.
+# This repo is private and holds tgcf.config.json; the workflow commits the
+# advanced offsets back to it. The source repo's main branch stays clean.
+
+on:
+  schedule:
+    # Off the top of the hour on purpose: GitHub's scheduler is heavily
+    # oversubscribed at :00 and runs start late or get dropped. :17 is reliable.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+# tgcf mutates forwards[].offset in place. Two concurrent runs would each
+# advance the offset independently and double-post. Queue rather than cancel,
+# so a slow run is never abandoned part-way through a batch.
+concurrency:
+  group: tgcf-past
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-tgcf:
+    runs-on: ubuntu-latest
+    # Stay under the 1h schedule gap so runs cannot pile up.
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      # Code comes from the public repo. Public checkout needs no token, so
+      # credentials are discarded rather than left lying around in the job.
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          repository: athulkrishna2015/tgcf
+          ref: main
+          path: app
+          persist-credentials: false
+
+      # State lives here. Credentials persist so the offsets can be pushed back.
+      - name: Checkout state
+        uses: actions/checkout@v7
+        with:
+          path: cfg
+
+      - name: Stage config
+        run: cp cfg/tgcf.config.json app/tgcf.config.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      # Credentials come from secrets; the config carries none. write_config_to_file()
+      # strips the `login` block, so this repo never stores API_ID/API_HASH/session.
+      # All three session strings are required - tgcf rotates accounts on flood
+      # waits, and omitting the alternates silently loses that resilience.
+      - name: Run tgcf
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          SESSION_STRING: ${{ secrets.SESSION_STRING }}
+          SESSION_STRING_2: ${{ secrets.SESSION_STRING_2 }}
+          SESSION_STRING_3: ${{ secrets.SESSION_STRING_3 }}
+          LOUD: 'True'
+        run: tgcf past
+
+      # Without this the next run re-reads the committed offsets and re-posts
+      # everything already forwarded.
+      - name: Commit updated offsets
+        working-directory: cfg
+        run: |
+          if git diff --quiet -- tgcf.config.json; then
+            echo "No new messages; offsets unchanged."
+            exit 0
+          fi
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tgcf.config.json
+          git commit -m 'chore(config): advance forward offsets'
+          git push
