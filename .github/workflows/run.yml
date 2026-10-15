@@ -80,9 +80,14 @@ jobs:
 
       # Without this the next run re-reads the committed offsets and re-posts
       # everything already forwarded.
+      # Without this copy-back the commit step would always see an unchanged
+      # file: tgcf writes the advanced offsets to the working copy it was given
+      # (app/), not back to the config checkout (cfg/). The offsets would never
+      # persist and every run would re-forward the same backlog.
       - name: Commit updated offsets
-        working-directory: cfg
         run: |
+          cp app/tgcf.config.json cfg/tgcf.config.json
+          cd cfg
           if git diff --quiet -- tgcf.config.json; then
             echo "No new messages; offsets unchanged."
             exit 0
