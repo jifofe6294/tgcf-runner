@@ -47,8 +47,9 @@ jobs:
         with:
           path: cfg
 
+      # Runs from app/ (see defaults.run), so the config is one level up.
       - name: Stage config
-        run: cp cfg/tgcf.config.json app/tgcf.config.json
+        run: cp ../cfg/tgcf.config.json tgcf.config.json
 
       - name: Setup Python
         uses: actions/setup-python@v7
