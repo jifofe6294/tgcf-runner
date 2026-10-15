@@ -6,17 +6,19 @@ name: Run tgcf
 
 on:
   schedule:
-    # Twice a day, off the top of the hour on purpose: GitHub's scheduler is
-    # heavily oversubscribed at :00 and runs start late or get dropped.
-    # Cron is UTC: 02:17 and 14:17 UTC are roughly 07:47 and 19:47 IST, so the
-    # two runs land mid-morning and evening for the channels being mirrored.
+    # Cron is UTC; the schedule below is chosen in IST (UTC+5:30):
+    #   21:17 UTC -> 02:47 IST  (while asleep - clears the overnight backlog)
+    #   07:17 UTC -> 12:47 IST  (awake, midday - clears the morning batch)
+    #
+    # Deliberately off the top of the hour: GitHub's scheduler is heavily
+    # oversubscribed at :00 and runs start late or get dropped. :17 is reliable.
     #
     # This repo is private, so runs draw on the plan's minute allowance (2,000
     # min/month on GitHub Free). Twice a day costs ~100-200 min/month; hourly
     # cost ~1,150 and left little headroom. Exceeding the quota with no payment
     # method on file BLOCKS Actions rather than billing, which would silently
     # stop forwarding - so the lower frequency is deliberate, not arbitrary.
-    - cron: '17 2,14 * * *'
+    - cron: '17 7,21 * * *'
   workflow_dispatch:
 
 # tgcf mutates forwards[].offset in place. Two concurrent runs would each

@@ -42,10 +42,10 @@ privacy is the private-repo minute quota:
 | Public runner | free, unlimited |
 | Private runner | draws on your plan's allowance — **2,000 min/month on GitHub Free** |
 
-This workflow runs **twice a day** (`17 2,14 * * *` UTC — roughly 07:47 and
-19:47 IST). Measured runs are 69–109s, so that's roughly **100–200
-minutes/month**, about 5–10% of the allowance. Hourly would have cost ~1,150
-minutes — 58%, which left little headroom for a day with a backlog.
+This workflow runs **twice a day** (`17 7,21 * * *` UTC — 02:47 and 12:47 IST).
+Measured runs are 69–109s, so that's roughly **100–200 minutes/month**, about
+5–10% of the allowance. Hourly would have cost ~1,150 minutes — 58%, which left
+little headroom for a day with a backlog.
 
 The lower frequency is deliberate. With no payment method on file, exceeding the
 quota *blocks Actions entirely* rather than billing you — forwarding stops
@@ -90,9 +90,14 @@ primary session, which silently reduced it to a single account.
 
 ## Running it
 
-Scheduled twice a day at `:17` past the hour, UTC — deliberately off `:00`,
-where GitHub's scheduler is oversubscribed and runs start late or get dropped.
-`:17` is reliable.
+Scheduled twice a day, deliberately off `:00` where GitHub's scheduler is
+oversubscribed and runs start late or get dropped. The cron is written in UTC
+but chosen for IST (UTC+5:30):
+
+| UTC | IST | |
+|---|---|---|
+| `21:17` | **02:47** | while asleep — clears the overnight backlog |
+| `07:17` | **12:47** | awake, midday — clears the morning batch |
 
 Manually:
 
@@ -102,8 +107,8 @@ gh run list --repo jifofe6294/tgcf-runner -L 5
 gh run view <id> --repo jifofe6294/tgcf-runner --log-failed
 ```
 
-With a twice-daily schedule the worst-case delivery lag is ~12 hours. If a run
-fails, trigger the next one manually rather than waiting.
+Worst-case delivery lag is ~12 hours. If a run fails, trigger the next one
+manually rather than waiting.
 
 ## Do not run local cron at the same time
 
