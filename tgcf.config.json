@@ -1335,7 +1335,7 @@
         "delete_on_edit": ".deleteMe"
     },
     "past": {
-        "delay": 0,
+        "delay": 5,
         "batch_size": 25
     },
     "plugins": {
