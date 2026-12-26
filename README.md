@@ -79,6 +79,19 @@ If the channel list or old login metadata is sensitive, do not keep this repo
 public. Use a private state repo (with a public workflow repo, if you want free
 Actions minutes) or make this repo private.
 
+### Logs
+
+The workflow pipes `tgcf` output through `redact-log.pl` before GitHub writes
+the log. It replaces account identities (`Primary account (Name (@user))`) and
+the configured source/destination channel names with `[redacted]`, including
+names split across wrapped log lines. Numeric channel IDs and other technical
+output may remain.
+
+GitHub does not allow editing existing logs in place. The previous run logs were
+removed by deleting the workflow run history; new runs are redacted. The local
+`tgcf.log` files were also removed because they contained message text, not
+just account/channel names.
+
 ## Credentials
 
 Stored as repository secrets:
