@@ -78,6 +78,8 @@ jobs:
       # tgcf knows whether to use a user session or bot token. All three
       # session strings are required - tgcf rotates accounts on flood waits,
       # and omitting the alternates silently loses that resilience.
+      # Log redaction: mask account identities and the configured
+      # source/destination channel names before GitHub writes the log.
       - name: Run tgcf
         env:
           API_ID: ${{ secrets.API_ID }}
@@ -86,7 +88,11 @@ jobs:
           SESSION_STRING_2: ${{ secrets.SESSION_STRING_2 }}
           SESSION_STRING_3: ${{ secrets.SESSION_STRING_3 }}
           LOUD: 'True'
-        run: tgcf past
+        run: |
+          set -o pipefail
+          jq -r '.forwards[] | .con_name, .source_name, (.dest_names[])' tgcf.config.json \
+            | awk 'length($0) > 0' | sort -u > /tmp/redact-names.txt
+          tgcf past 2>&1 | perl "${{ github.workspace }}/cfg/redact-log.pl" /tmp/redact-names.txt
 
       # Without this the next run re-reads the committed offsets and re-posts
       # everything already forwarded.
