@@ -1,9 +1,9 @@
 # tgcf-runner
 
-Hourly scheduler and forwarding state for
+Daily scheduler and forwarding state for
 [`athulkrishna2015/tgcf`](https://github.com/athulkrishna2015/tgcf).
 
-- `.github/workflows/run.yml` — the hourly `tgcf past` run.
+- `.github/workflows/run.yml` — the daily `tgcf past` run.
 - `tgcf.config.json` — forwarding config and the `forwards[].offset` watermarks.
 
 **The code is not here.** The workflow checks out the public source repo into
@@ -29,30 +29,32 @@ from the same point and re-posted everything since.
 
 So the config has to live somewhere the workflow can actually commit back to.
 Putting it in the source repo would work, but it puts a commit from
-`github-actions[bot]` on a public `main` every hour, forever, and publishes the
-forwarding rules.
+`github-actions[bot]` on `main` every day, forever, and publishes the forwarding
+rules.
 
-**Keep this repo private.** Its `tgcf.config.json` lists the source and
-destination channels by name and ID. Those are personal and some are
-adult-content channels — not something you want indexed or mirrored. The cost of
-privacy is the private-repo minute quota:
+This runner repo is **public** so GitHub Actions minutes are free and
+unlimited. That is a deliberate trade: `tgcf.config.json` and its history are
+public too. The config lists the source and destination channels by name and ID,
+and older commits may contain login metadata such as `phone_no`/`USERNAME`. The
+workflow strips `login.phone_no` and `login.USERNAME` before every commit, and
+`tgcf` does not use those fields for forwarding, but channel IDs/names remain by
+necessity.
+
+If exposing the channel list or old login metadata is unacceptable, keep the
+state in a private companion repo and use this public repo only for the workflow,
+or make this repo private and accept the private-repo minute quota.
 
 | | |
 |---|---|
-| Public runner | free, unlimited |
-| Private runner | draws on your plan's allowance — **2,000 min/month on GitHub Free** |
+| Public runner | free, unlimited Actions minutes |
+| Private runner | draws on your plan's allowance — 2,000 min/month on GitHub Free |
 
-This workflow runs **twice a day** (`17 7,21 * * *` UTC — 02:47 and 12:47 IST).
-Measured runs are 69–109s, so that's roughly **100–200 minutes/month**, about
-5–10% of the allowance. Hourly would have cost ~1,150 minutes — 58%, which left
-little headroom for a day with a backlog.
-
-The lower frequency is deliberate. With no payment method on file, exceeding the
-quota *blocks Actions entirely* rather than billing you — forwarding stops
-silently and nothing notices until you find a gap in a destination channel. The
-headroom is the safety margin. If you want to tighten delivery, raise the
-frequency and add a payment method with a hard budget (overage is $0.006 per
-Linux minute), rather than running close to the ceiling unpaid.
+This workflow runs **once a day** at `17 7 * * *` UTC (07:17 UTC / 12:47 IST).
+There is no explicit job timeout; GitHub's default 360-minute cap for hosted
+runners applies. The old 50-minute cap was removed because it cancelled runs
+during a 3317-second (~55 minute) Telegram flood wait before the retry and the
+offset commit. If a flood wait ever exceeds 360 minutes, GitHub will still stop
+the job; a self-hosted runner would be needed for a longer limit.
 
 You can always trigger it manually without waiting for the schedule:
 
@@ -62,15 +64,20 @@ gh workflow run run.yml --repo jifofe6294/tgcf-runner
 
 ## What is and isn't exposed
 
-`tgcf.config.json` is committed here, so **every source and destination channel
-name and ID is in this repo's history.** That is why it is private — and why it
-should never be made public. If it is ever publicised by accident, the channel
-list has been disclosed and needs rotating, not just hiding.
+`tgcf.config.json` is committed here, so the current and historical file is
+public. That includes every source and destination channel name and ID, and (in
+older commits) login metadata such as `phone_no`/`USERNAME`. New commits strip
+those two login fields, but the channel list cannot be removed without breaking
+forwarding.
 
-Credentials are **not** in it. They are repository secrets, and
-`write_config_to_file()` in `tgcf/config.py` strips the `login` block when it
-writes the config, so the committed file contains no `API_ID`, `API_HASH`, or
-session string.
+Credentials are **not** in the config. They are repository secrets:
+`API_ID`, `API_HASH`, and the session strings. `write_config_to_file()` excludes
+those keys from `login`, but it does not remove `phone_no`/`USERNAME`; the
+workflow's commit step does.
+
+If the channel list or old login metadata is sensitive, do not keep this repo
+public. Use a private state repo (with a public workflow repo, if you want free
+Actions minutes) or make this repo private.
 
 ## Credentials
 
@@ -90,14 +97,9 @@ primary session, which silently reduced it to a single account.
 
 ## Running it
 
-Scheduled twice a day, deliberately off `:00` where GitHub's scheduler is
-oversubscribed and runs start late or get dropped. The cron is written in UTC
-but chosen for IST (UTC+5:30):
-
-| UTC | IST | |
-|---|---|---|
-| `21:17` | **02:47** | while asleep — clears the overnight backlog |
-| `07:17` | **12:47** | awake, midday — clears the morning batch |
+Scheduled once a day at 07:17 UTC / 12:47 IST, deliberately off `:00` where
+GitHub's scheduler is oversubscribed and runs start late or get dropped. The
+cron is written in UTC.
 
 Manually:
 
@@ -107,15 +109,15 @@ gh run list --repo jifofe6294/tgcf-runner -L 5
 gh run view <id> --repo jifofe6294/tgcf-runner --log-failed
 ```
 
-Worst-case delivery lag is ~12 hours. If a run fails, trigger the next one
-manually rather than waiting.
+Worst-case delivery lag is about 24 hours with one daily run. If a run fails,
+trigger the next one manually rather than waiting.
 
 ## Do not run local cron at the same time
 
 Local cron and this workflow both advance the same offsets, independently.
 Running both will double-post messages or leave gaps. Local cron is currently
-**disabled** — all three crontab entries are commented out, and the previous
-crontab is backed up at `~/crontab.tgcf.bak`.
+**disabled** — all crontab entries are commented out, and the previous crontab
+is backed up at `~/crontab.tgcf.bak`.
 
 ## Known issues
 
@@ -134,6 +136,11 @@ gh api repos/jifofe6294/tgcf-runner/commits --jq '.[0].commit.message'
 Fixing this properly means making `tgcf past` exit non-zero when it forwards
 nothing despite pending messages, so a failed cycle shows up as a red build.
 
+**GitHub's 360-minute job cap still applies.** Removing the explicit timeout
+allows the default 6-hour hosted-runner limit, not an unlimited run. A flood wait
+or hang longer than 6 hours will still terminate the job and skip the commit.
+If that matters, use a self-hosted runner or split the work.
+
 ## Gotchas
 
 **`import tgcf.config` silently creates an empty config.** If `tgcf.config.json`
@@ -141,24 +148,22 @@ is missing, `detect_config_type()` (`tgcf/config.py:196-203`) writes a default
 `Config()` — with **zero forwards** — instead of raising. Any tool that imports
 the module without a config present will quietly produce an empty one. This
 happened once during setup: a dry-run import replaced a 23-forward config with an
-empty stub. Check `len(config["forwards"])` if something looks mysteriously inert.
-
-**`ubuntu-latest` moves to Ubuntu 26 on 2026-10-19.** Nothing to do, but a step
-behaving differently after that date is expected.
+empty stub. Check `len(config["forwards"])` if something looks mysteriously
+inert.
 
 ## Layout
 
 ```
 tgcf-runner/
-├─ .github/workflows/run.yml   # hourly tgcf past
-├─ tgcf.config.json            # forwarding state + offsets (public)
+├─ .github/workflows/run.yml   # daily tgcf past
+├─ tgcf.config.json            # forwarding state + offsets (public; sensitive channel list)
 └─ README.md
 ```
 
 At run time the job assembles:
 
 ```
-/home/runner/work/tgcf-runner/
+/home/runner/work/tgcf-runner/tgcf-runner/
 ├─ app/    # checked out from athulkrishna2015/tgcf
 │  └─ tgcf.config.json   # copied in from cfg/
 └─ cfg/    # this repo; offsets are committed back here
