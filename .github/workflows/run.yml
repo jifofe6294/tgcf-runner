@@ -8,10 +8,10 @@ name: Run tgcf
 
 on:
   schedule:
-    # Cron is UTC. One run per day at 07:17 UTC = 12:47 IST (midday,
-    # clears the morning batch). Deliberately off :00 because GitHub's
+    # Cron is UTC. Two runs per day at 07:17 and 21:17 UTC
+    # (12:47 and 02:47 IST). Deliberately off :00 because GitHub's
     # scheduler is heavily oversubscribed at the top of the hour.
-    - cron: '17 7 * * *'
+    - cron: '17 7,21 * * *'
   workflow_dispatch:
 
 # tgcf mutates forwards[].offset in place. Two concurrent runs would each
@@ -27,10 +27,12 @@ permissions:
 jobs:
   run-tgcf:
     runs-on: ubuntu-latest
-    # No explicit job timeout: the old 50-minute cap killed runs during
+    # 11-hour cap for the run. The old 50-minute cap killed runs during
     # Telegram flood waits (observed: 3317s / ~55 min) before the retry and
-    # the offset commit. GitHub's default 360-minute cap for hosted runners
-    # still applies; a flood wait longer than that would still be stopped.
+    # the offset commit. Note: GitHub-hosted runners enforce a 360-minute
+    # execution limit, so hosted runs still stop at 6h; a self-hosted runner
+    # may honor the full 660 minutes.
+    timeout-minutes: 660
     defaults:
       run:
         working-directory: app

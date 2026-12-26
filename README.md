@@ -1,9 +1,9 @@
 # tgcf-runner
 
-Daily scheduler and forwarding state for
+Twice-daily scheduler and forwarding state for
 [`athulkrishna2015/tgcf`](https://github.com/athulkrishna2015/tgcf).
 
-- `.github/workflows/run.yml` — the daily `tgcf past` run.
+- `.github/workflows/run.yml` — the twice-daily `tgcf past` run.
 - `tgcf.config.json` — forwarding config and the `forwards[].offset` watermarks.
 
 **The code is not here.** The workflow checks out the public source repo into
@@ -49,12 +49,12 @@ or make this repo private and accept the private-repo minute quota.
 | Public runner | free, unlimited Actions minutes |
 | Private runner | draws on your plan's allowance — 2,000 min/month on GitHub Free |
 
-This workflow runs **once a day** at `17 7 * * *` UTC (07:17 UTC / 12:47 IST).
-There is no explicit job timeout; GitHub's default 360-minute cap for hosted
-runners applies. The old 50-minute cap was removed because it cancelled runs
-during a 3317-second (~55 minute) Telegram flood wait before the retry and the
-offset commit. If a flood wait ever exceeds 360 minutes, GitHub will still stop
-the job; a self-hosted runner would be needed for a longer limit.
+This workflow runs **twice a day** at `17 7,21 * * *` UTC (07:17 and 21:17 UTC
+/ 12:47 and 02:47 IST). The job has an 11-hour (`660 minute`) timeout. The old
+50-minute cap was removed because it cancelled runs during a 3317-second (~55
+minute) Telegram flood wait before the retry and the offset commit. Note:
+GitHub-hosted runners enforce a 360-minute execution limit, so hosted runs still
+stop at 6h; a self-hosted runner may honor the full 11 hours.
 
 You can always trigger it manually without waiting for the schedule:
 
@@ -97,7 +97,7 @@ primary session, which silently reduced it to a single account.
 
 ## Running it
 
-Scheduled once a day at 07:17 UTC / 12:47 IST, deliberately off `:00` where
+Scheduled twice a day at 07:17 and 21:17 UTC / 12:47 and 02:47 IST, deliberately off `:00` where
 GitHub's scheduler is oversubscribed and runs start late or get dropped. The
 cron is written in UTC.
 
@@ -109,7 +109,7 @@ gh run list --repo jifofe6294/tgcf-runner -L 5
 gh run view <id> --repo jifofe6294/tgcf-runner --log-failed
 ```
 
-Worst-case delivery lag is about 24 hours with one daily run. If a run fails,
+Worst-case delivery lag is about 12 hours with twice-daily runs. If a run fails,
 trigger the next one manually rather than waiting.
 
 ## Do not run local cron at the same time
@@ -136,10 +136,11 @@ gh api repos/jifofe6294/tgcf-runner/commits --jq '.[0].commit.message'
 Fixing this properly means making `tgcf past` exit non-zero when it forwards
 nothing despite pending messages, so a failed cycle shows up as a red build.
 
-**GitHub's 360-minute job cap still applies.** Removing the explicit timeout
-allows the default 6-hour hosted-runner limit, not an unlimited run. A flood wait
-or hang longer than 6 hours will still terminate the job and skip the commit.
-If that matters, use a self-hosted runner or split the work.
+**Hosted runs still stop at 6 hours.** The job timeout is set to 660 minutes
+(11h), but GitHub-hosted runners enforce a 360-minute execution limit, so a
+hosted run is still cancelled at 6h and the commit step is skipped. A flood wait
+or hang longer than 6h will not complete on hosted runners. If that matters, use
+a self-hosted runner (which may honor the full 11h) or split the work.
 
 ## Gotchas
 
@@ -155,7 +156,7 @@ inert.
 
 ```
 tgcf-runner/
-├─ .github/workflows/run.yml   # daily tgcf past
+├─ .github/workflows/run.yml   # twice-daily tgcf past
 ├─ tgcf.config.json            # forwarding state + offsets (public; sensitive channel list)
 └─ README.md
 ```
