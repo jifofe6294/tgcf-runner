@@ -134,26 +134,34 @@ is backed up at `~/crontab.tgcf.bak`.
 
 ## Known issues
 
-**A flood-failed run still exits 0.** `tgcf` catches forwarding errors internally
-and rotates accounts, so the process returns success even if nothing was
-forwarded. A verified run hit `WorkerBusyTooLongRetryError` on every forward,
-reported "No new messages; offsets unchanged", and still went green.
+**Failed channels make the run red; skipped ones don't.** `tgcf past` exits
+non-zero listing any channel that gave up mid-forward (`Channel incomplete`),
+so a failed cycle shows up as a red build. Channels no account can access are
+reported as skipped instead and stay green — that is a standing condition only
+you can fix (re-join), not a forwarding failure.
 
-A green run therefore does **not** prove delivery. To confirm, check that the
-offsets actually moved:
+A green run therefore still does **not** prove delivery (everything may have
+been skipped or filtered). To confirm, check that the offsets actually moved:
 
 ```bash
 gh api repos/jifofe6294/tgcf-runner/commits --jq '.[0].commit.message'
 ```
 
-Fixing this properly means making `tgcf past` exit non-zero when it forwards
-nothing despite pending messages, so a failed cycle shows up as a red build.
-
 **Hosted runs still stop at 6 hours.** The job timeout is set to 660 minutes
 (11h), but GitHub-hosted runners enforce a 360-minute execution limit, so a
-hosted run is still cancelled at 6h and the commit step is skipped. A flood wait
-or hang longer than 6h will not complete on hosted runners. If that matters, use
-a self-hosted runner (which may honor the full 11h) or split the work.
+hosted run is still cancelled at 6h. The commit step runs with `if: always()`,
+so offsets written so far are still committed and progress is not lost; the
+run itself stays red. A flood wait or hang longer than 6h will not complete
+on hosted runners. If that matters, use a self-hosted runner (which may honor
+the full 11h) or split the work.
+
+**Dropped connections during flood waits.** A 3383-second FloodWait once
+killed a run: the wait used blocking `time.sleep()`, starving Telethon until
+the server dropped the connection, and Telethon's `CancelledError` (a
+`BaseException`) then escaped every `except Exception` handler. Fixed in
+tgcf: waits use `asyncio.sleep`, `IncompleteReadError` counts as a dropped
+connection, and spurious cancellations from Telethon disconnects are retried
+like other connection errors instead of killing the run.
 
 ## Gotchas
 
@@ -171,6 +179,7 @@ inert.
 tgcf-runner/
 ├─ .github/workflows/run.yml   # twice-daily tgcf past
 ├─ tgcf.config.json            # forwarding state + offsets (public; sensitive channel list)
+├─ redact-log.pl               # masks account/channel names in run logs
 └─ README.md
 ```
 

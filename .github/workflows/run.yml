@@ -100,11 +100,26 @@ jobs:
       # file: tgcf writes the advanced offsets to the working copy it was given
       # (app/), not back to the config checkout (cfg/). The offsets would never
       # persist and every run would re-forward the same backlog.
+      # always(): tgcf writes advanced offsets to app/tgcf.config.json after
+      # every successful batch. If the Run step later fails (flood wait,
+      # disconnect, hosted 360-minute cap), committing those offsets still
+      # preserves progress; without this the next run re-reads stale offsets
+      # and re-posts everything this run already forwarded. A missing or
+      # invalid config (tgcf crashed mid-write) aborts before any commit.
       - name: Commit updated offsets
+        if: always()
         # Explicitly the workspace root. defaults.run sets working-directory to
         # app/, which would make these paths resolve to app/app and app/cfg.
         working-directory: ${{ github.workspace }}
         run: |
+          if [ ! -f app/tgcf.config.json ]; then
+            echo "No config produced by tgcf; nothing to commit."
+            exit 0
+          fi
+          if ! jq -e . app/tgcf.config.json > /dev/null; then
+            echo "tgcf.config.json is not valid JSON; refusing to commit."
+            exit 1
+          fi
           cp app/tgcf.config.json cfg/tgcf.config.json
           # This repo is public, so remove personal login metadata before
           # committing. tgcf does not use phone_no/USERNAME for forwarding;
