@@ -165,6 +165,13 @@ tgcf: waits use `asyncio.sleep`, `IncompleteReadError` counts as a dropped
 connection, and spurious cancellations from Telethon disconnects are retried
 like other connection errors instead of killing the run.
 
+**10M message-ID warning.** Telegram supports only about 10M messages per
+channel. If a source offset (or a source message ID seen while forwarding, or
+a forwarded destination message ID) exceeds 10,000,000, `tgcf` logs a warning
+once per channel/run that the oldest messages may be lost/no longer
+accessible and forwarding can skip them permanently. Current offsets are far
+below this (max ~0.8M), so this is a guardrail for the future.
+
 ## Gotchas
 
 **`import tgcf.config` silently creates an empty config.** If `tgcf.config.json`
