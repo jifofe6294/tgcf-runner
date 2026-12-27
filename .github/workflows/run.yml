@@ -90,6 +90,9 @@ jobs:
           SESSION_STRING_2: ${{ secrets.SESSION_STRING_2 }}
           SESSION_STRING_3: ${{ secrets.SESSION_STRING_3 }}
           LOUD: 'True'
+          # Wider Rich output: fewer wrapped/truncated log lines for the
+          # redactor to miss names in (it also handles wrapping itself).
+          COLUMNS: '250'
         run: |
           set -o pipefail
           jq -r '.forwards[] | .con_name, .source_name, (.dest_names[])' tgcf.config.json \
