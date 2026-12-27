@@ -149,9 +149,10 @@ gh api repos/jifofe6294/tgcf-runner/commits --jq '.[0].commit.message'
 ```
 
 **Runs stop at 6 hours.** The job timeout is 360 minutes, the GitHub-hosted
-maximum, so a hosted run is cancelled at 6h. The commit step runs with
-`if: always()`, so offsets written so far are still committed and progress is
-not lost; the run itself stays red. A flood wait or hang longer than 6h will
+maximum, so a hosted run is cancelled at 6h. Offsets are committed
+periodically during the run (every 10 minutes) and again at exit by a commit
+step that runs with `if: always()`, so progress is not lost even if the run
+is hard-killed; the run itself stays red. A flood wait or hang longer than 6h will
 not complete on hosted runners — the next scheduled run resumes from the
 committed offsets. If that matters, use a self-hosted runner with a higher
 timeout or split the work.

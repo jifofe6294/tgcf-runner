@@ -94,7 +94,46 @@ jobs:
           set -o pipefail
           jq -r '.forwards[] | .con_name, .source_name, (.dest_names[])' tgcf.config.json \
             | awk 'length($0) > 0' | sort -u > /tmp/redact-names.txt
+          # Periodic progress commits: tgcf writes advanced offsets to
+          # ./tgcf.config.json after every successful batch. Every 10
+          # minutes, commit a snapshot of those offsets (login metadata
+          # stripped, cfg synced to latest origin/main first) so even a
+          # hard-killed run (360-minute cap, infra failure) loses at most
+          # one interval of progress instead of the whole run. The final
+          # Commit step below does the same thing at exit. The committer
+          # runs in the background and is killed as soon as tgcf exits; a
+          # snapshot that fails jq validation (tgcf mid-write) is skipped.
+          (
+            set +e
+            while true; do
+              sleep 600
+              snapshot="$(mktemp)"
+              if jq 'del(.login.phone_no, .login.USERNAME)' tgcf.config.json > "$snapshot" 2>/dev/null; then
+                (
+                  cd "${{ github.workspace }}/cfg"
+                  git fetch origin -q
+                  git reset --hard -q origin/main
+                  cp "$snapshot" tgcf.config.json
+                  if ! git diff --quiet -- tgcf.config.json; then
+                    git config user.name 'github-actions[bot]'
+                    git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                    git add tgcf.config.json
+                    git commit -q -m 'chore(config): advance forward offsets'
+                    git push -q && echo "[periodic-commit] offsets committed"
+                  fi
+                )
+              fi
+              rm -f "$snapshot"
+            done
+          ) &
+          committer_pid=$!
+          set +e
           tgcf past 2>&1 | perl "${{ github.workspace }}/cfg/redact-log.pl" /tmp/redact-names.txt
+          status=$?
+          set -e
+          kill "$committer_pid" 2>/dev/null || true
+          wait "$committer_pid" 2>/dev/null || true
+          exit "$status"
 
       # Without this the next run re-reads the committed offsets and re-posts
       # everything already forwarded.
@@ -128,7 +167,16 @@ jobs:
           # user_type and the env-provided credentials are enough.
           jq 'del(.login.phone_no, .login.USERNAME)' cfg/tgcf.config.json > cfg/tgcf.config.json.tmp
           mv cfg/tgcf.config.json.tmp cfg/tgcf.config.json
+          # The cfg checkout is from run start. If anything was pushed to
+          # this repo during the (possibly hours-long) run, a plain push
+          # would be rejected as non-fast-forward and the offsets lost.
+          # Save the advanced config, sync the checkout to latest
+          # origin/main, then restore it before committing.
+          cp cfg/tgcf.config.json /tmp/tgcf-advanced.json
           cd cfg
+          git fetch origin
+          git reset --hard origin/main
+          cp /tmp/tgcf-advanced.json tgcf.config.json
           if git diff --quiet -- tgcf.config.json; then
             echo "No new messages; offsets unchanged."
             exit 0
