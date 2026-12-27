@@ -1,9 +1,9 @@
 # tgcf-runner
 
-Twice-daily scheduler and forwarding state for
+Four-times-daily scheduler and forwarding state for
 [`athulkrishna2015/tgcf`](https://github.com/athulkrishna2015/tgcf).
 
-- `.github/workflows/run.yml` — the twice-daily `tgcf past` run.
+- `.github/workflows/run.yml` — the four-times-daily `tgcf past` run.
 - `tgcf.config.json` — forwarding config and the `forwards[].offset` watermarks.
 
 **The code is not here.** The workflow checks out the public source repo into
@@ -49,12 +49,13 @@ or make this repo private and accept the private-repo minute quota.
 | Public runner | free, unlimited Actions minutes |
 | Private runner | draws on your plan's allowance — 2,000 min/month on GitHub Free |
 
-This workflow runs **twice a day** at `17 7,21 * * *` UTC (07:17 and 21:17 UTC
-/ 12:47 and 02:47 IST). The job has an 11-hour (`660 minute`) timeout. The old
-50-minute cap was removed because it cancelled runs during a 3317-second (~55
-minute) Telegram flood wait before the retry and the offset commit. Note:
-GitHub-hosted runners enforce a 360-minute execution limit, so hosted runs still
-stop at 6h; a self-hosted runner may honor the full 11 hours.
+This workflow runs **four times a day** at `17 1,7,13,21 * * *` UTC (01:17,
+07:17, 13:17 and 21:17 UTC / 06:47, 12:47, 18:47 and 02:47 IST). The job
+timeout is 6 hours (`360 minutes`), the GitHub-hosted maximum. The old
+50-minute cap was removed because it cancelled runs during 3317-second and
+3383-second (~55 minute) Telegram flood waits before the retry and the offset
+commit. This repo is public, so Actions minutes are free and unlimited; a
+self-hosted runner could raise the 6-hour limit if that ever matters.
 
 You can always trigger it manually without waiting for the schedule:
 
@@ -110,7 +111,7 @@ primary session, which silently reduced it to a single account.
 
 ## Running it
 
-Scheduled twice a day at 07:17 and 21:17 UTC / 12:47 and 02:47 IST, deliberately off `:00` where
+Scheduled four times a day (01:17, 07:17, 13:17 and 21:17 UTC / 06:47, 12:47, 18:47 and 02:47 IST), deliberately off `:00` where
 GitHub's scheduler is oversubscribed and runs start late or get dropped. The
 cron is written in UTC.
 
@@ -122,7 +123,7 @@ gh run list --repo jifofe6294/tgcf-runner -L 5
 gh run view <id> --repo jifofe6294/tgcf-runner --log-failed
 ```
 
-Worst-case delivery lag is about 12 hours with twice-daily runs. If a run fails,
+Worst-case delivery lag is about 6 hours with four runs a day. If a run fails,
 trigger the next one manually rather than waiting.
 
 ## Do not run local cron at the same time
@@ -147,13 +148,13 @@ been skipped or filtered). To confirm, check that the offsets actually moved:
 gh api repos/jifofe6294/tgcf-runner/commits --jq '.[0].commit.message'
 ```
 
-**Hosted runs still stop at 6 hours.** The job timeout is set to 660 minutes
-(11h), but GitHub-hosted runners enforce a 360-minute execution limit, so a
-hosted run is still cancelled at 6h. The commit step runs with `if: always()`,
-so offsets written so far are still committed and progress is not lost; the
-run itself stays red. A flood wait or hang longer than 6h will not complete
-on hosted runners. If that matters, use a self-hosted runner (which may honor
-the full 11h) or split the work.
+**Runs stop at 6 hours.** The job timeout is 360 minutes, the GitHub-hosted
+maximum, so a hosted run is cancelled at 6h. The commit step runs with
+`if: always()`, so offsets written so far are still committed and progress is
+not lost; the run itself stays red. A flood wait or hang longer than 6h will
+not complete on hosted runners — the next scheduled run resumes from the
+committed offsets. If that matters, use a self-hosted runner with a higher
+timeout or split the work.
 
 **Dropped connections during flood waits.** A 3383-second FloodWait once
 killed a run: the wait used blocking `time.sleep()`, starving Telethon until
@@ -177,7 +178,7 @@ inert.
 
 ```
 tgcf-runner/
-├─ .github/workflows/run.yml   # twice-daily tgcf past
+├─ .github/workflows/run.yml   # four-times-daily tgcf past
 ├─ tgcf.config.json            # forwarding state + offsets (public; sensitive channel list)
 ├─ redact-log.pl               # masks account/channel names in run logs
 └─ README.md
