@@ -58,6 +58,16 @@ async def main():
     client = TelegramClient(StringSession(os.environ["SESSION_STRING"]),
                             int(os.environ["API_ID"]), os.environ["API_HASH"])
     await client.start()
+    # Alternate accounts: some sources are only accessible to them
+    # (tgcf rotates accounts for the same reason). Used when a span
+    # scans zero messages on the primary account.
+    alt_clients = []
+    for var in ("SESSION_STRING_2", "SESSION_STRING_3"):
+        if os.environ.get(var):
+            c = TelegramClient(StringSession(os.environ[var]),
+                               int(os.environ["API_ID"]), os.environ["API_HASH"])
+            await c.start()
+            alt_clients.append(c)
 
     # Existing media identity per destination.
     existing = {}
@@ -77,12 +87,23 @@ async def main():
 
     grand = Counter()
     for i, span in enumerate(spans, 1):
-        src = await client.get_entity(span["source"])
         counts = Counter()
         seen_missing = set()
-        async for m in client.iter_messages(
-                src, min_id=span["from_offset"], max_id=span["to_offset"] + 1,
-                reverse=True):
+        messages = []
+        for acct, cl in enumerate([client] + alt_clients, 1):
+            try:
+                src = await cl.get_entity(span["source"])
+                messages = [m async for m in cl.iter_messages(
+                    src, min_id=span["from_offset"],
+                    max_id=span["to_offset"] + 1, reverse=True)]
+            except Exception as e:
+                print(f"span {i}/{len(spans)} account {acct}: {type(e).__name__}", flush=True)
+                messages = []
+            if messages:
+                if acct > 1:
+                    print(f"span {i}/{len(spans)}: readable via account {acct}", flush=True)
+                break
+        for m in messages:
             counts["scanned"] += 1
             ft = eligible(m, span["files"])
             if ft is None:
@@ -106,6 +127,8 @@ async def main():
     print("TOTAL " + " ".join(f"{k}={v}" for k, v in sorted(grand.items())), flush=True)
     print("dry-run only; nothing was sent", flush=True)
     await client.disconnect()
+    for c in alt_clients:
+        await c.disconnect()
 
 
 if __name__ == "__main__":
