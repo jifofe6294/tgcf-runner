@@ -68,6 +68,12 @@ async def main():
                                int(os.environ["API_ID"]), os.environ["API_HASH"])
             await c.start()
             alt_clients.append(c)
+    # Populate each session's entity cache (access hashes for private
+    # channels); without this, get_entity(-100...) can resolve to an
+    # empty history for sources the account can actually read.
+    for acct, cl in enumerate([client] + alt_clients, 1):
+        dialogs = await cl.get_dialogs()
+        print(f"account {acct}: {len(dialogs)} dialogs", flush=True)
 
     # Existing media identity per destination.
     existing = {}
