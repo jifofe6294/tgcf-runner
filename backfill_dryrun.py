@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Missing-only backfill DRY-RUN. Sends nothing, deletes nothing.
+
+For each span in backfill_spans.json (source ids skipped by the
+2026-12-27 offset jump), count eligible media (same file filter as
+tgcf) that is NOT already present in the destination channel, using
+the same media identity as dedupe_channels.py. Counts only in logs:
+no channel names, file names or captions.
+"""
+import asyncio
+import json
+import os
+import sys
+from collections import Counter
+
+from telethon import TelegramClient
+from telethon.sessions import StringSession
+
+from dedupe_channels import media_key
+
+# tgcf FileType guess order (tgcf/plugins/__init__.py)
+TYPE_ORDER = ["audio", "gif", "video", "video_note", "sticker",
+              "contact", "photo", "document"]
+
+
+def file_type(msg):
+    for t in TYPE_ORDER:
+        if getattr(msg, t, None):
+            return t
+    return "nofile"
+
+
+def eligible(msg, rule):
+    ft = file_type(msg)
+    if ft in rule.get("blacklist", []):
+        return None
+    wl = rule.get("whitelist", [])
+    if wl and ft not in wl:
+        return None
+    return ft
+
+
+def keys_of(msg):
+    key = media_key(msg)
+    if key is None:
+        return None, None
+    return key[:2], (key[0],) + key[2:]
+
+
+async def main():
+    spans = json.load(open("backfill_spans.json"))["spans"]
+    dest_ids = sorted({d for s in spans for d in s["dest"]})
+    print(f"spans: {len(spans)}  destinations: {len(dest_ids)}  mode: dry-run (no sending)", flush=True)
+    client = TelegramClient(StringSession(os.environ["SESSION_STRING"]),
+                            int(os.environ["API_ID"]), os.environ["API_HASH"])
+    await client.start()
+
+    # Existing media identity per destination.
+    existing = {}
+    for i, dest in enumerate(dest_ids, 1):
+        entity = await client.get_entity(dest)
+        keys = set()
+        n = 0
+        async for m in client.iter_messages(entity):
+            n += 1
+            p, f = keys_of(m)
+            if p:
+                keys.add(p); keys.add(f)
+        existing[dest] = keys
+        print(f"dest {i}/{len(dest_ids)}: scanned {n} messages, {len(keys)//2} unique files", flush=True)
+
+    grand = Counter()
+    for i, span in enumerate(spans, 1):
+        src = await client.get_entity(span["source"])
+        counts = Counter()
+        seen_missing = set()
+        async for m in client.iter_messages(
+                src, min_id=span["from_offset"], max_id=span["to_offset"] + 1,
+                reverse=True):
+            counts["scanned"] += 1
+            ft = eligible(m, span["files"])
+            if ft is None:
+                counts["filtered_out"] += 1
+                continue
+            counts["eligible"] += 1
+            p, f = keys_of(m)
+            for dest in span["dest"]:
+                if p in existing[dest] or f in existing[dest]:
+                    counts["already_present"] += 1
+                elif (dest, p) in seen_missing or (dest, f) in seen_missing:
+                    counts["missing_duplicate_in_source"] += 1
+                else:
+                    counts["missing"] += 1
+                    counts[f"missing_{ft}"] += 1
+                    seen_missing.add((dest, p)); seen_missing.add((dest, f))
+        grand.update(counts)
+        print(f"span {i}/{len(spans)} ids {span['from_offset']}->{span['to_offset']}: "
+              + " ".join(f"{k}={v}" for k, v in sorted(counts.items())), flush=True)
+
+    print("TOTAL " + " ".join(f"{k}={v}" for k, v in sorted(grand.items())), flush=True)
+    print("dry-run only; nothing was sent", flush=True)
+    await client.disconnect()
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))

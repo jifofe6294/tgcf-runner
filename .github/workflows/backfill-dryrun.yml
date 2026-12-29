@@ -1,0 +1,31 @@
+name: Backfill dry-run (missing count)
+
+# Manual, read-only: counts eligible files in the skipped Nov 20-Dec 27
+# spans that are not already in the destinations. Sends nothing.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: tgcf-past
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backfill-dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install telethon
+      - name: Count missing files (counts only in log)
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          SESSION_STRING: ${{ secrets.SESSION_STRING }}
+        run: python -u backfill_dryrun.py

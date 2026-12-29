@@ -1,0 +1,224 @@
+{
+ "note": "Spans jumped by a307148 on 2026-12-27; source ids in (from_offset, to_offset] were skipped.",
+ "spans": [
+  {
+   "source": -1002726550105,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 358297,
+   "to_offset": 402111,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1002277453357,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 13458,
+   "to_offset": 13589,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1002439173562,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 8702,
+   "to_offset": 8740,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001098270440,
+   "dest": [
+    -1002200137688
+   ],
+   "from_offset": 93328,
+   "to_offset": 93841,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001170620390,
+   "dest": [
+    -1002200137688
+   ],
+   "from_offset": 182117,
+   "to_offset": 182569,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001141966599,
+   "dest": [
+    -1002200137688
+   ],
+   "from_offset": 128974,
+   "to_offset": 129460,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001338881486,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 6668,
+   "to_offset": 6709,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001917948339,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 24463,
+   "to_offset": 24658,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1002088617339,
+   "dest": [
+    -1002508022413
+   ],
+   "from_offset": 4134,
+   "to_offset": 4136,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001829913504,
+   "dest": [
+    -1002508022413
+   ],
+   "from_offset": 4855,
+   "to_offset": 4861,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1002310882853,
+   "dest": [
+    -1002121156744
+   ],
+   "from_offset": 3108,
+   "to_offset": 3161,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1002422052037,
+   "dest": [
+    -1003342271707
+   ],
+   "from_offset": 586381,
+   "to_offset": 600994,
+   "files": {
+    "blacklist": [],
+    "whitelist": [
+     "document",
+     "video",
+     "audio",
+     "photo"
+    ]
+   }
+  },
+  {
+   "source": -1001737509807,
+   "dest": [
+    -1003720355211
+   ],
+   "from_offset": 51553,
+   "to_offset": 56761,
+   "files": {
+    "blacklist": [
+     "photo",
+     "nofile"
+    ],
+    "whitelist": []
+   }
+  }
+ ]
+}
