@@ -12,6 +12,7 @@ import json
 import os
 import sys
 from collections import Counter
+from datetime import datetime, timezone
 
 from telethon import TelegramClient
 from telethon.sessions import StringSession
@@ -49,6 +50,9 @@ def keys_of(msg):
 
 async def main():
     spans = json.load(open("backfill_spans.json"))["spans"]
+    # A skipped-span file can only already exist in a destination if it
+    # was delivered after the Nov 20 stall, so bound the dest scan there.
+    since = datetime.fromisoformat(os.environ.get("DEDUPE_SINCE", "2026-11-20")).replace(tzinfo=timezone.utc)
     dest_ids = sorted({d for s in spans for d in s["dest"]})
     print(f"spans: {len(spans)}  destinations: {len(dest_ids)}  mode: dry-run (no sending)", flush=True)
     client = TelegramClient(StringSession(os.environ["SESSION_STRING"]),
@@ -61,7 +65,9 @@ async def main():
         entity = await client.get_entity(dest)
         keys = set()
         n = 0
-        async for m in client.iter_messages(entity):
+        async for m in client.iter_messages(entity):  # newest first
+            if m.date and m.date < since:
+                break
             n += 1
             p, f = keys_of(m)
             if p:

@@ -35,4 +35,4 @@ jobs:
           API_HASH: ${{ secrets.API_HASH }}
           SESSION_STRING: ${{ secrets.SESSION_STRING }}
           DEDUPE_DELETE: ${{ inputs.delete && '1' || '0' }}
-        run: python dedupe_channels.py
+        run: python -u dedupe_channels.py

@@ -8,7 +8,10 @@ Logs contain counts only -- no channel names, file names or captions,
 so it is safe to run in the public runner repo's Actions.
 
 Env: API_ID, API_HASH, SESSION_STRING (same secrets as tgcf-runner),
-     DEDUPE_DELETE=1 to actually delete (default: dry-run report).
+     DEDUPE_DELETE=1 to actually delete (default: dry-run report),
+     DEDUPE_SINCE=YYYY-MM-DD window start (default 2026-11-20, when the
+     offsets stalled; duplicate copies were all posted after that, so
+     scanning older history is unnecessary. Set 1970-01-01 for full).
 Config: tgcf.config.json in cwd (destinations taken from forwards[].dest).
 """
 import asyncio
@@ -17,6 +20,7 @@ import json
 import os
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 
 from telethon import TelegramClient
 from telethon.errors import FloodWaitError
@@ -73,9 +77,10 @@ def plan_deletions(messages):
 
 async def main():
     delete_mode = os.environ.get("DEDUPE_DELETE") == "1"
+    since = datetime.fromisoformat(os.environ.get("DEDUPE_SINCE", "2026-11-20")).replace(tzinfo=timezone.utc)
     cfg = json.load(open("tgcf.config.json"))
     dests = sorted({d for f in cfg.get("forwards", []) for d in (f.get("dest") or [])})
-    print(f"destinations: {len(dests)}  mode: {'DELETE' if delete_mode else 'dry-run'}")
+    print(f"destinations: {len(dests)}  mode: {'DELETE' if delete_mode else 'dry-run'}  since: {since.date()}", flush=True)
     client = TelegramClient(
         StringSession(os.environ["SESSION_STRING"]),
         int(os.environ["API_ID"]),
@@ -85,12 +90,18 @@ async def main():
     total_dupes = 0
     for i, dest in enumerate(dests, 1):
         entity = await client.get_entity(dest)
-        msgs = [m async for m in client.iter_messages(entity)]
+        msgs = []
+        async for m in client.iter_messages(entity):  # newest first
+            if m.date and m.date < since:
+                break
+            msgs.append(m)
+            if len(msgs) % 5000 == 0:
+                print(f"dest {i}/{len(dests)}: scanned {len(msgs)}...", flush=True)
         media = [m for m in msgs if m.media is not None]
         keep, delete_ids = plan_deletions(media)
         total_dupes += len(delete_ids)
         print(f"dest {i}/{len(dests)}: messages={len(msgs)} media={len(media)} "
-              f"unique_files={keep} duplicate_copies={len(delete_ids)}")
+              f"unique_files={keep} duplicate_copies={len(delete_ids)}", flush=True)
         if delete_mode and delete_ids:
             for j in range(0, len(delete_ids), 100):
                 batch = delete_ids[j:j + 100]
