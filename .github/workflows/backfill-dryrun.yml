@@ -5,6 +5,11 @@ name: Backfill dry-run (missing count)
 
 on:
   workflow_dispatch:
+    inputs:
+      probe_spans:
+        description: 'Comma-separated span numbers to probe only (e.g. 1,2,13); empty = full count'
+        required: false
+        default: ''
 
 concurrency:
   group: tgcf-past
@@ -30,4 +35,5 @@ jobs:
           SESSION_STRING: ${{ secrets.SESSION_STRING }}
           SESSION_STRING_2: ${{ secrets.SESSION_STRING_2 }}
           SESSION_STRING_3: ${{ secrets.SESSION_STRING_3 }}
+          PROBE_SPANS: ${{ inputs.probe_spans }}
         run: python -u backfill_dryrun.py

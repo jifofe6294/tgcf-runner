@@ -75,6 +75,32 @@ async def main():
         dialogs = await cl.get_dialogs()
         print(f"account {acct}: {len(dialogs)} dialogs", flush=True)
 
+    if os.environ.get("PROBE_SPANS"):
+        # Diagnose spans that scan zero: what can each account see?
+        for i in [int(x) for x in os.environ["PROBE_SPANS"].split(",")]:
+            span = spans[i - 1]
+            for acct, cl in enumerate([client] + alt_clients, 1):
+                try:
+                    src = await cl.get_entity(span["source"])
+                    latest = await cl.get_messages(src, limit=1)
+                    latest_id = latest[0].id if latest else None
+                    sample_ids = [span["from_offset"] + 1,
+                                  (span["from_offset"] + span["to_offset"]) // 2,
+                                  span["to_offset"]]
+                    found = await cl.get_messages(src, ids=sample_ids)
+                    found_ids = [m.id if m else None for m in found]
+                    print(f"probe span {i} account {acct}: type={type(src).__name__} "
+                          f"broadcast={getattr(src, 'broadcast', None)} "
+                          f"megagroup={getattr(src, 'megagroup', None)} "
+                          f"latest_id={latest_id} sample_found={found_ids}", flush=True)
+                except Exception as e:
+                    print(f"probe span {i} account {acct}: {type(e).__name__}", flush=True)
+        await client.disconnect()
+        for c in alt_clients:
+            await c.disconnect()
+        return
+
+
     # Existing media identity per destination.
     existing = {}
     for i, dest in enumerate(dest_ids, 1):
