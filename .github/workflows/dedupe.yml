@@ -1,0 +1,38 @@
+name: Dedupe destination channels
+
+# Manual only. Dry-run by default: reports duplicate counts, deletes nothing.
+# Re-run with delete=true to remove later copies, keeping the earliest.
+# Shares the tgcf-past concurrency group so it never runs during a forward run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: "Actually delete duplicates (false = dry-run report)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: tgcf-past
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dedupe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install telethon
+      - name: Dedupe (counts only in log, no channel/file names)
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          SESSION_STRING: ${{ secrets.SESSION_STRING }}
+          DEDUPE_DELETE: ${{ inputs.delete && '1' || '0' }}
+        run: python dedupe_channels.py
