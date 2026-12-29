@@ -99,9 +99,15 @@ async def main():
         for acct, cl in enumerate([client] + alt_clients, 1):
             try:
                 src = await cl.get_entity(span["source"])
-                messages = [m async for m in cl.iter_messages(
-                    src, min_id=span["from_offset"],
-                    max_id=span["to_offset"] + 1, reverse=True)]
+                # Mirror tgcf past: reverse from offset_id, stop at span end.
+                # (min_id+max_id+reverse returned zero for some channels.)
+                messages = []
+                async for m in cl.iter_messages(
+                        src, reverse=True, offset_id=span["from_offset"]):
+                    if m.id > span["to_offset"]:
+                        break
+                    if m.id > span["from_offset"]:
+                        messages.append(m)
             except Exception as e:
                 print(f"span {i}/{len(spans)} account {acct}: {type(e).__name__}", flush=True)
                 messages = []
