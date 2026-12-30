@@ -1,0 +1,36 @@
+name: Message probe (duplicate check)
+
+# Manual, read-only: compare specific messages by media identity.
+# Names/captions are hashed in the log.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel_id:
+        description: 'Bare channel id from t.me/c/<id>/<msg>'
+        required: true
+      message_ids:
+        description: 'Comma-separated message ids'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  message-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install telethon
+      - name: Compare messages (hashed identity fields only)
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          SESSION_STRING: ${{ secrets.SESSION_STRING }}
+          CHANNEL_ID: ${{ inputs.channel_id }}
+          MESSAGE_IDS: ${{ inputs.message_ids }}
+        run: python -u message_probe.py
