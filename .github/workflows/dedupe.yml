@@ -2,6 +2,9 @@ name: Dedupe destination channels
 
 # Manual only. Dry-run by default: reports duplicate counts, deletes nothing.
 # Re-run with delete=true to remove later copies, keeping the earliest.
+# since=1970-01-01 scans the entire history (default: from 2026-11-20,
+# when the offsets stalled). write_index=true also (re)writes and commits
+# dedupe-index.log, the hashed media index tgcf checks before forwarding.
 # Shares the tgcf-past concurrency group so it never runs during a forward run.
 
 on:
@@ -11,13 +14,21 @@ on:
         description: "Actually delete duplicates (false = dry-run report)"
         type: boolean
         default: false
+      since:
+        description: "Scan window start YYYY-MM-DD (1970-01-01 = entire history)"
+        type: string
+        default: "2026-11-20"
+      write_index:
+        description: "Write + commit dedupe-index.log from this scan"
+        type: boolean
+        default: false
 
 concurrency:
   group: tgcf-past
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   dedupe:
@@ -35,4 +46,30 @@ jobs:
           API_HASH: ${{ secrets.API_HASH }}
           SESSION_STRING: ${{ secrets.SESSION_STRING }}
           DEDUPE_DELETE: ${{ inputs.delete && '1' || '0' }}
+          DEDUPE_SINCE: ${{ inputs.since }}
+          DEDUPE_WRITE_INDEX: ${{ inputs.write_index && '1' || '0' }}
         run: python -u dedupe_channels.py
+      - name: Commit dedupe index
+        if: inputs.write_index
+        run: |
+          if [ ! -f dedupe-index.log ]; then
+            echo "No index produced; nothing to commit."
+            exit 1
+          fi
+          # Sync to latest main first (offsets may have been committed
+          # while the scan ran), keeping the index this scan produced.
+          # The scan already unioned the index as of checkout; tgcf runs
+          # share this concurrency group, so no appends can race it.
+          cp dedupe-index.log /tmp/dedupe-index.log
+          git fetch origin
+          git reset --hard origin/main
+          cp /tmp/dedupe-index.log dedupe-index.log
+          if git diff --quiet -- dedupe-index.log && git ls-files --error-unmatch dedupe-index.log >/dev/null 2>&1; then
+            echo "Index unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dedupe-index.log
+          git commit -m 'chore(dedupe): update hashed media index'
+          git push

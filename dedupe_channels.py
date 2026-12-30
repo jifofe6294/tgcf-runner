@@ -10,8 +10,10 @@ so it is safe to run in the public runner repo's Actions.
 Env: API_ID, API_HASH, SESSION_STRING (same secrets as tgcf-runner),
      DEDUPE_DELETE=1 to actually delete (default: dry-run report),
      DEDUPE_SINCE=YYYY-MM-DD window start (default 2026-11-20, when the
-     offsets stalled; duplicate copies were all posted after that, so
-     scanning older history is unnecessary. Set 1970-01-01 for full).
+     offsets stalled. Set 1970-01-01 for the entire history),
+     DEDUPE_WRITE_INDEX=1 to (re)write dedupe-index.log with the hashed
+     identities of all kept files, unioned with any existing index, for
+     tgcf's pre-forward duplicate check (tgcf/dedupe_index.py).
 Config: tgcf.config.json in cwd (destinations taken from forwards[].dest).
 """
 import asyncio
@@ -54,25 +56,39 @@ def media_key(msg):
     return ("other", type(media).__name__, hashlib.sha256((msg.text or "").encode()).hexdigest())
 
 
-def plan_deletions(messages):
-    """messages: iterable of objects with .id and media_key-able shape.
-    Returns (keep_count, [ids to delete]) keeping earliest per key."""
-    seen = {}
+def key_hashes(key):
+    """Primary + fallback identity hashes. MUST stay in sync with
+    tgcf/dedupe_index.py in the tgcf repo (pre-forward duplicate check
+    reads the index this script seeds)."""
+    primary = key[:2]
+    fallback = (key[0],) + key[2:]
+    return tuple(
+        hashlib.sha256(repr(part).encode()).hexdigest()[:16]
+        for part in (primary, fallback)
+    )
+
+
+def plan_deletions(id_keys):
+    """id_keys: iterable of (message_id, media_key) for media messages.
+    Returns (keep_count, [ids to delete], {identity hashes of kept files})
+    keeping the earliest copy per identity."""
+    seen = set()
     delete = []
-    for msg in sorted(messages, key=lambda m: m.id):
-        key = media_key(msg)
-        if key is None:
-            continue
+    hashes = set()
+    keep = 0
+    for msg_id, key in sorted(id_keys):
         # Primary identity: media id. Fallback identity ignores the id so
         # re-uploaded copies of the same file still match.
         primary = key[:2]
         fallback = (key[0],) + key[2:]
         if primary in seen or fallback in seen:
-            delete.append(msg.id)
+            delete.append(msg_id)
         else:
-            seen[primary] = msg.id
-            seen[fallback] = msg.id
-    return len(seen) // 2, delete
+            seen.add(primary)
+            seen.add(fallback)
+            hashes.update(key_hashes(key))
+            keep += 1
+    return keep, delete, hashes
 
 
 async def main():
@@ -87,21 +103,40 @@ async def main():
         os.environ["API_HASH"],
     )
     await client.start()
+    write_index = os.environ.get("DEDUPE_WRITE_INDEX") == "1"
+    index_lines = set()
+    if write_index and os.path.exists("dedupe-index.log"):
+        # Union with the existing index: hashes tgcf appended for files it
+        # sent (or that were manually deleted from a destination, which
+        # should not be re-forwarded) must survive a reseed.
+        with open("dedupe-index.log", encoding="utf-8") as f:
+            index_lines = {line.strip() for line in f if len(line.split()) == 2}
+        print(f"existing index: {len(index_lines)} lines", flush=True)
     total_dupes = 0
     for i, dest in enumerate(dests, 1):
         entity = await client.get_entity(dest)
-        msgs = []
+        total = (await client.get_messages(entity, limit=0)).total
+        print(f"dest {i}/{len(dests)}: channel_total_messages={total}", flush=True)
+        # Keep only (id, key) tuples, not whole Message objects, so a
+        # full-history scan of a large channel stays light on memory.
+        id_keys = []
+        scanned = 0
         async for m in client.iter_messages(entity):  # newest first
             if m.date and m.date < since:
                 break
-            msgs.append(m)
-            if len(msgs) % 5000 == 0:
-                print(f"dest {i}/{len(dests)}: scanned {len(msgs)}...", flush=True)
-        media = [m for m in msgs if m.media is not None]
-        keep, delete_ids = plan_deletions(media)
+            scanned += 1
+            if m.media is not None:
+                key = media_key(m)
+                if key is not None:
+                    id_keys.append((m.id, key))
+            if scanned % 5000 == 0:
+                print(f"dest {i}/{len(dests)}: scanned {scanned}...", flush=True)
+        keep, delete_ids, hashes = plan_deletions(id_keys)
         total_dupes += len(delete_ids)
-        print(f"dest {i}/{len(dests)}: messages={len(msgs)} media={len(media)} "
+        print(f"dest {i}/{len(dests)}: messages={scanned} media={len(id_keys)} "
               f"unique_files={keep} duplicate_copies={len(delete_ids)}", flush=True)
+        if write_index:
+            index_lines.update(f"{dest} {h}" for h in hashes)
         if delete_mode and delete_ids:
             for j in range(0, len(delete_ids), 100):
                 batch = delete_ids[j:j + 100]
@@ -114,6 +149,11 @@ async def main():
                         await asyncio.sleep(e.seconds + 5)
                 print(f"  deleted {min(j + 100, len(delete_ids))}/{len(delete_ids)}")
     print(f"TOTAL duplicate copies: {total_dupes}")
+    if write_index:
+        with open("dedupe-index.log", "w", encoding="utf-8") as f:
+            for line in sorted(index_lines):
+                f.write(line + "\n")
+        print(f"index written: {len(index_lines)} lines", flush=True)
     if not delete_mode:
         print("dry-run only; set DEDUPE_DELETE=1 to delete")
     await client.disconnect()

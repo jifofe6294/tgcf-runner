@@ -58,7 +58,14 @@ jobs:
 
       # Runs from app/ (see defaults.run), so the config is one level up.
       - name: Stage config
-        run: cp ../cfg/tgcf.config.json tgcf.config.json
+        run: |
+          cp ../cfg/tgcf.config.json tgcf.config.json
+          # Hashed media index for the pre-forward duplicate check. May
+          # not exist before the first dedupe seed; tgcf then starts an
+          # empty one and indexes what it sends.
+          if [ -f ../cfg/dedupe-index.log ]; then
+            cp ../cfg/dedupe-index.log dedupe-index.log
+          fi
 
       - name: Setup Python
         uses: actions/setup-python@v7
@@ -90,6 +97,7 @@ jobs:
           SESSION_STRING_2: ${{ secrets.SESSION_STRING_2 }}
           SESSION_STRING_3: ${{ secrets.SESSION_STRING_3 }}
           LOUD: 'True'
+          TGCF_DEDUPE_INDEX: dedupe-index.log
           # Wider Rich output: fewer wrapped/truncated log lines for the
           # redactor to miss names in (it also handles wrapping itself).
           COLUMNS: '250'
@@ -111,22 +119,25 @@ jobs:
             while true; do
               sleep 600
               snapshot="$(mktemp)"
+              index_snapshot="$(mktemp)"
+              [ -f dedupe-index.log ] && cp dedupe-index.log "$index_snapshot"
               if jq 'del(.login.phone_no, .login.USERNAME)' tgcf.config.json > "$snapshot" 2>/dev/null; then
                 (
                   cd "${{ github.workspace }}/cfg"
                   git fetch origin -q
                   git reset --hard -q origin/main
                   cp "$snapshot" tgcf.config.json
-                  if ! git diff --quiet -- tgcf.config.json; then
+                  [ -s "$index_snapshot" ] && cp "$index_snapshot" dedupe-index.log
+                  if ! git diff --quiet -- tgcf.config.json dedupe-index.log || [ -n "$(git status --porcelain -- dedupe-index.log)" ]; then
                     git config user.name 'github-actions[bot]'
                     git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-                    git add tgcf.config.json
+                    git add tgcf.config.json dedupe-index.log
                     git commit -q -m 'chore(config): advance forward offsets'
                     git push -q && echo "[periodic-commit] offsets committed"
                   fi
                 )
               fi
-              rm -f "$snapshot"
+              rm -f "$snapshot" "$index_snapshot"
             done
           ) &
           committer_pid=$!
@@ -176,16 +187,22 @@ jobs:
           # Save the advanced config, sync the checkout to latest
           # origin/main, then restore it before committing.
           cp cfg/tgcf.config.json /tmp/tgcf-advanced.json
+          if [ -f app/dedupe-index.log ]; then
+            cp app/dedupe-index.log /tmp/dedupe-index.log
+          fi
           cd cfg
           git fetch origin
           git reset --hard origin/main
           cp /tmp/tgcf-advanced.json tgcf.config.json
-          if git diff --quiet -- tgcf.config.json; then
+          if [ -f /tmp/dedupe-index.log ]; then
+            cp /tmp/dedupe-index.log dedupe-index.log
+          fi
+          if git diff --quiet -- tgcf.config.json dedupe-index.log && [ -z "$(git status --porcelain -- dedupe-index.log)" ]; then
             echo "No new messages; offsets unchanged."
             exit 0
           fi
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tgcf.config.json
+          git add tgcf.config.json dedupe-index.log
           git commit -m 'chore(config): advance forward offsets'
           git push
