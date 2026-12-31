@@ -63,14 +63,21 @@ def media_key(msg):
 
 
 def key_hashes(key):
-    """Primary + fallback identity hashes. MUST stay in sync with
-    tgcf/dedupe_index.py in the tgcf repo (pre-forward duplicate check
-    reads the index this script seeds)."""
+    """Identity hashes for a media_key tuple: primary (media id),
+    fallback (file properties, caption ignored -- match the file, not
+    the caption), and the legacy caption-inclusive fallback so index
+    lines seeded before the caption was dropped still match."""
+    if key is None:
+        return ()
     primary = key[:2]
-    fallback = (key[0],) + key[2:]
+    legacy = (key[0],) + key[2:]
+    if key[0] == "other":
+        parts = (primary, legacy)
+    else:
+        fallback = (key[0],) + key[2:-1]  # drop caption hash (last field)
+        parts = (primary, fallback, legacy)
     return tuple(
-        hashlib.sha256(repr(part).encode()).hexdigest()[:16]
-        for part in (primary, fallback)
+        hashlib.sha256(repr(part).encode()).hexdigest()[:16] for part in parts
     )
 
 
@@ -86,7 +93,8 @@ def plan_deletions(id_keys):
         # Primary identity: media id. Fallback identity ignores the id so
         # re-uploaded copies of the same file still match.
         primary = key[:2]
-        fallback = (key[0],) + key[2:]
+        # Caption-blind fallback: match the file, not the caption.
+        fallback = (key[0],) + key[2:] if key[0] == "other" else (key[0],) + key[2:-1]
         if primary in seen or fallback in seen:
             delete.append(msg_id)
         else:
