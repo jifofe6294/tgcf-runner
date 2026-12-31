@@ -22,6 +22,10 @@ on:
         description: "Write + commit dedupe-index.log from this scan"
         type: boolean
         default: false
+      dests:
+        description: "Destinations to scan, 1-based comma list (empty = all). Split full-history scans so forwarding is never blocked for hours"
+        type: string
+        default: ""
 
 concurrency:
   group: tgcf-past
@@ -48,7 +52,44 @@ jobs:
           DEDUPE_DELETE: ${{ inputs.delete && '1' || '0' }}
           DEDUPE_SINCE: ${{ inputs.since }}
           DEDUPE_WRITE_INDEX: ${{ inputs.write_index && '1' || '0' }}
-        run: python -u dedupe_channels.py
+          DEDUPE_DESTS: ${{ inputs.dests }}
+        run: |
+          # Periodic index commits, like the forward offsets in run.yml:
+          # the script checkpoints dedupe-index.log after each destination;
+          # commit it every 2 minutes so a cancelled/timed-out scan loses
+          # at most the destination in progress.
+          if [ "$DEDUPE_WRITE_INDEX" = "1" ]; then
+            (
+              set +e
+              while true; do
+                sleep 120
+                [ -f dedupe-index.log ] || continue
+                snapshot="$(mktemp)"
+                cp dedupe-index.log "$snapshot"
+                git fetch origin -q
+                git reset --hard -q origin/main
+                cp "$snapshot" dedupe-index.log
+                if ! git diff --quiet -- dedupe-index.log || [ -n "$(git status --porcelain -- dedupe-index.log)" ]; then
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  git add dedupe-index.log
+                  git commit -q -m 'chore(dedupe): update hashed media index'
+                  git push -q && echo "[periodic-commit] index committed"
+                fi
+                rm -f "$snapshot"
+              done
+            ) &
+            committer_pid=$!
+          fi
+          set +e
+          python -u dedupe_channels.py
+          status=$?
+          set -e
+          if [ -n "${committer_pid:-}" ]; then
+            kill "$committer_pid" 2>/dev/null || true
+            wait "$committer_pid" 2>/dev/null || true
+          fi
+          exit "$status"
       - name: Commit dedupe index
         if: inputs.write_index
         run: |

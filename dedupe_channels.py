@@ -13,7 +13,13 @@ Env: API_ID, API_HASH, SESSION_STRING (same secrets as tgcf-runner),
      offsets stalled. Set 1970-01-01 for the entire history),
      DEDUPE_WRITE_INDEX=1 to (re)write dedupe-index.log with the hashed
      identities of all kept files, unioned with any existing index, for
-     tgcf's pre-forward duplicate check (tgcf/dedupe_index.py).
+     tgcf's pre-forward duplicate check (tgcf/dedupe_index.py). The index
+     is rewritten after EACH destination, so a cancelled/timed-out run
+     loses at most the destination in progress (the workflow commits it
+     periodically, like the forward offsets),
+     DEDUPE_DESTS=1,5 to scan only those destinations (1-based, in sorted
+     order; default all). Split full-history scans per destination so
+     forwarding runs are never blocked for hours.
 Config: tgcf.config.json in cwd (destinations taken from forwards[].dest).
 """
 import asyncio
@@ -95,8 +101,14 @@ async def main():
     delete_mode = os.environ.get("DEDUPE_DELETE") == "1"
     since = datetime.fromisoformat(os.environ.get("DEDUPE_SINCE", "2026-11-20")).replace(tzinfo=timezone.utc)
     cfg = json.load(open("tgcf.config.json"))
-    dests = sorted({d for f in cfg.get("forwards", []) for d in (f.get("dest") or [])})
-    print(f"destinations: {len(dests)}  mode: {'DELETE' if delete_mode else 'dry-run'}  since: {since.date()}", flush=True)
+    all_dests = sorted({d for f in cfg.get("forwards", []) for d in (f.get("dest") or [])})
+    only = os.environ.get("DEDUPE_DESTS", "").strip()
+    if only:
+        picked = [int(x) for x in only.split(",") if x.strip()]
+        dests = [(i, all_dests[i - 1]) for i in picked]
+    else:
+        dests = list(enumerate(all_dests, 1))
+    print(f"destinations: {[i for i, _ in dests]} of {len(all_dests)}  mode: {'DELETE' if delete_mode else 'dry-run'}  since: {since.date()}", flush=True)
     client = TelegramClient(
         StringSession(os.environ["SESSION_STRING"]),
         int(os.environ["API_ID"]),
@@ -113,10 +125,10 @@ async def main():
             index_lines = {line.strip() for line in f if len(line.split()) == 2}
         print(f"existing index: {len(index_lines)} lines", flush=True)
     total_dupes = 0
-    for i, dest in enumerate(dests, 1):
+    for i, dest in dests:
         entity = await client.get_entity(dest)
         total = (await client.get_messages(entity, limit=0)).total
-        print(f"dest {i}/{len(dests)}: channel_total_messages={total}", flush=True)
+        print(f"dest {i}/{len(all_dests)}: channel_total_messages={total}", flush=True)
         # Keep only (id, key) tuples, not whole Message objects, so a
         # full-history scan of a large channel stays light on memory.
         id_keys = []
@@ -130,13 +142,20 @@ async def main():
                 if key is not None:
                     id_keys.append((m.id, key))
             if scanned % 5000 == 0:
-                print(f"dest {i}/{len(dests)}: scanned {scanned}...", flush=True)
+                print(f"dest {i}/{len(all_dests)}: scanned {scanned}...", flush=True)
         keep, delete_ids, hashes = plan_deletions(id_keys)
         total_dupes += len(delete_ids)
-        print(f"dest {i}/{len(dests)}: messages={scanned} media={len(id_keys)} "
+        print(f"dest {i}/{len(all_dests)}: messages={scanned} media={len(id_keys)} "
               f"unique_files={keep} duplicate_copies={len(delete_ids)}", flush=True)
         if write_index:
             index_lines.update(f"{dest} {h}" for h in hashes)
+            # Checkpoint after each destination: rewrite the whole index
+            # (unioned) so the workflow's periodic committer can push it
+            # long before the run ends.
+            with open("dedupe-index.log", "w", encoding="utf-8") as f:
+                for line in sorted(index_lines):
+                    f.write(line + "\n")
+            print(f"index checkpoint after dest {i}: {len(index_lines)} lines", flush=True)
         if delete_mode and delete_ids:
             for j in range(0, len(delete_ids), 100):
                 batch = delete_ids[j:j + 100]
