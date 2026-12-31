@@ -1,0 +1,60 @@
+name: Cross-channel dedupe
+
+# Same file in multiple destination channels: collect candidates per
+# destination (split so forwarding is never blocked for hours), then
+# delete keeping the earliest-dated copy overall. Counts only in log.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "collect candidates, or delete from collected candidates"
+        type: choice
+        options: [collect, delete]
+        default: collect
+      dests:
+        description: "Destinations, 1-based comma list (empty = all)"
+        type: string
+        default: ""
+
+concurrency:
+  group: tgcf-past
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cross:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install telethon
+      - name: Cross-channel ${{ inputs.mode }} (counts only in log)
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          SESSION_STRING: ${{ secrets.SESSION_STRING }}
+          CROSS_MODE: ${{ inputs.mode }}
+          CROSS_DESTS: ${{ inputs.dests }}
+        run: python -u cross_dedupe.py
+      - name: Commit candidate files
+        if: inputs.mode == 'collect'
+        run: |
+          mkdir -p /tmp/cross-snapshot
+          cp cross-candidates-*.json /tmp/cross-snapshot/ 2>/dev/null || true
+          git fetch origin
+          git reset --hard origin/main
+          cp /tmp/cross-snapshot/cross-candidates-*.json . 2>/dev/null || true
+          if [ -z "$(git status --porcelain -- 'cross-candidates-*.json')" ]; then
+            echo "Candidates unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f cross-candidates-*.json
+          git commit -m 'chore(dedupe): cross-channel candidates'
+          git push
