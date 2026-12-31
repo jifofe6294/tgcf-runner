@@ -124,14 +124,19 @@ async def main():
     )
     await client.start()
     write_index = os.environ.get("DEDUPE_WRITE_INDEX") == "1"
-    index_lines = set()
+    # Index is split per destination (dedupe-index-<dest>.log, hash-only
+    # lines): the single file outgrew GitHub's 100 MB limit. Union with
+    # existing hashes (tgcf-appended sends, manually deleted files that
+    # must not be re-forwarded) from the per-dest file and any legacy
+    # single-file lines for this destination.
+    legacy = {}
     if write_index and os.path.exists("dedupe-index.log"):
-        # Union with the existing index: hashes tgcf appended for files it
-        # sent (or that were manually deleted from a destination, which
-        # should not be re-forwarded) must survive a reseed.
         with open("dedupe-index.log", encoding="utf-8") as f:
-            index_lines = {line.strip() for line in f if len(line.split()) == 2}
-        print(f"existing index: {len(index_lines)} lines", flush=True)
+            for line in f:
+                parts = line.split()
+                if len(parts) == 2:
+                    legacy.setdefault(parts[0], set()).add(parts[1])
+        print(f"legacy index: {sum(len(v) for v in legacy.values())} lines", flush=True)
     total_dupes = 0
     for i, dest in dests:
         entity = await client.get_entity(dest)
@@ -156,14 +161,17 @@ async def main():
         print(f"dest {i}/{len(all_dests)}: messages={scanned} media={len(id_keys)} "
               f"unique_files={keep} duplicate_copies={len(delete_ids)}", flush=True)
         if write_index:
-            index_lines.update(f"{dest} {h}" for h in hashes)
-            # Checkpoint after each destination: rewrite the whole index
-            # (unioned) so the workflow's periodic committer can push it
-            # long before the run ends.
-            with open("dedupe-index.log", "w", encoding="utf-8") as f:
-                for line in sorted(index_lines):
-                    f.write(line + "\n")
-            print(f"index checkpoint after dest {i}: {len(index_lines)} lines", flush=True)
+            dest_hashes = set(hashes) | legacy.get(str(dest), set())
+            fn = f"dedupe-index-{dest}.log"
+            if os.path.exists(fn):
+                with open(fn, encoding="utf-8") as f:
+                    dest_hashes |= {ln.strip() for ln in f if len(ln.split()) == 1}
+            # Checkpoint after each destination so the workflow's
+            # periodic committer can push it long before the run ends.
+            with open(fn, "w", encoding="utf-8") as f:
+                for h in sorted(dest_hashes):
+                    f.write(h + "\n")
+            print(f"index checkpoint after dest {i}: {len(dest_hashes)} hashes in {fn}", flush=True)
         if delete_mode and delete_ids:
             for j in range(0, len(delete_ids), 100):
                 batch = delete_ids[j:j + 100]
@@ -176,11 +184,6 @@ async def main():
                         await asyncio.sleep(e.seconds + 5)
                 print(f"  deleted {min(j + 100, len(delete_ids))}/{len(delete_ids)}")
     print(f"TOTAL duplicate copies: {total_dupes}")
-    if write_index:
-        with open("dedupe-index.log", "w", encoding="utf-8") as f:
-            for line in sorted(index_lines):
-                f.write(line + "\n")
-        print(f"index written: {len(index_lines)} lines", flush=True)
     if not delete_mode:
         print("dry-run only; set DEDUPE_DELETE=1 to delete")
     await client.disconnect()

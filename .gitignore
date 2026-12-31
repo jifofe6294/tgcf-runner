@@ -11,4 +11,4 @@ venv/
 # Never commit credentials, even though write_config_to_file() strips them.
 tgcf.config_bkp.json
 # Hashed duplicate index is state, like the offsets: always committed.
-!dedupe-index.log
+!dedupe-index*.log
