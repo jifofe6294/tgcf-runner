@@ -72,7 +72,7 @@ jobs:
                 if ! git diff --quiet -- dedupe-index.log || [ -n "$(git status --porcelain -- dedupe-index.log)" ]; then
                   git config user.name 'github-actions[bot]'
                   git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-                  git add dedupe-index.log
+                  git add -f dedupe-index.log
                   git commit -q -m 'chore(dedupe): update hashed media index'
                   git push -q && echo "[periodic-commit] index committed"
                 fi
@@ -111,6 +111,6 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dedupe-index.log
+          git add -f dedupe-index.log
           git commit -m 'chore(dedupe): update hashed media index'
           git push
